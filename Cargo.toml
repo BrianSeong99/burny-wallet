@@ -1,7 +1,7 @@
 [workspace]
 members = [
-    "contracts/counter-account",
-    "contracts/increment-note",
+    "contracts/burner-wallet",
+    "contracts/burner-auth",
     "integration"
 ]
 resolver = "2"
