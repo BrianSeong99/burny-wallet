@@ -1,0 +1,18 @@
+[package]
+name = "burner-wallet"
+version = "0.1.0"
+edition = "2021"
+description = "Burner wallet component with spending policy enforcement"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+miden = { workspace = true }
+
+[package.metadata.component]
+package = "miden:burner-wallet"
+
+[package.metadata.miden]
+project-kind = "account"
+supported-types = ["RegularAccountUpdatableCode"]
