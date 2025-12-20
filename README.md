@@ -1,124 +1,158 @@
-# Miden Project
+# Burny - Miden Burner Wallet
 
-A workspace structure for building Miden smart contract applications.
+A burner wallet system for Miden where admins create accounts with embedded spending policies. Policy enforcement happens at the ZK-proof level, making violations cryptographically impossible.
 
-## **Installation**
+## Overview
 
-Before getting started, ensure you have the following prerequisites:
+**Burny** enables:
 
-1. **Install Rust** - Make sure you have Rust installed on your system. If not, install it from [rustup.rs](https://rustup.rs/)
+- Admin creates a burner account with spending limits (max per tx, daily max, total cap)
+- Admin funds the account and shares encrypted access with a user
+- User can spend within policy limits - enforcement happens at ZK-proof level
+- If limits are exceeded, proof generation fails - the transaction cannot exist
+- Admin retains override capabilities (revoke, sweep funds, update policy)
 
-2. **Install midenup toolchain** - Follow the installation instructions at: <https://github.com/0xMiden/midenup>
+## Project Structure
 
-## **Structure**
-
-```text
-miden-project/
-├── contracts/                   # Each contract as individual crate
-│   ├── counter-account/         # Example: Counter account contract
-│   └── increment-note/          # Example: Increment note contract
-├── integration/                 # Integration crate (scripts + tests)
-│   ├── src/
-│   │   ├── bin/                 # Rust binaries for on-chain interactions
-│   │   ├── config.rs            # Temporary config file (do not modify!)
-│   │   ├── helpers.rs           # Temporary helper file (do not modify!)
-│   │   └── lib.rs
-│   └── tests/                   # Test files
-├── Cargo.toml                   # Workspace root
-└── rust-toolchain.toml          # Temporary Rust toolchain specification
+```
+Burny/
+├── Cargo.toml                    # Workspace root
+├── rust-toolchain.toml
+├── contracts/
+│   ├── burner-wallet/            # Main wallet component with policy enforcement
+│   │   ├── Cargo.toml
+│   │   └── src/lib.rs
+│   └── burner-auth/              # Authentication component (Falcon512)
+│       ├── Cargo.toml
+│       └── src/lib.rs
+├── integration/                  # Integration tests and scripts
+└── frontend/                     # React frontend (via create-miden-app)
 ```
 
-## **Design Philosophy**
+## Contracts
 
-This workspace follows a clean separation of concerns:
+### burner-wallet
 
-### **Contracts Folder - Miden Development**
+The main wallet component with spending policy enforcement.
 
-The `contracts/` folder is your primary working directory when writing Miden smart contract code. Each contract is organized as its own individual crate, allowing for:
+**Storage Layout:**
 
-- Independent versioning and dependencies
-- Clear isolation between different contracts
-- Easy contract management and modularization
+| Slot | Field | Description |
+|------|-------|-------------|
+| 0 | `admin_account_id` | Admin's AccountId for privileged operations |
+| 1 | `policy_config` | `[max_per_tx, daily_max, total_cap, expiry_block]` |
+| 2 | `spending_state` | `[daily_spent, total_spent, last_reset_block, revoked]` |
 
-When you're working on Miden Rust code (writing smart contracts), you'll be working in the `contracts/` directory.
+**User Functions:**
 
-### **Integration Crate - Scripts and Testing**
+- `receive_asset(asset)` - Receive assets into the wallet vault
+- `send_asset(asset, note_idx)` - Send assets with policy enforcement
+- `get_policy()` - Get current policy configuration
+- `get_spending_state()` - Get current spending state
+- `get_remaining_limits()` - Get remaining spending capacity
 
-The `integration/` crate is your working directory for interacting with compiled contracts. All on-chain interactions, scripts, and tests are housed within this single crate. This includes:
+**Admin Functions:**
 
-- **Binaries** (`src/bin/`): Rust executables for deploying and interacting with your contracts on-chain
-- **Tests** (`tests/`): Integration tests for validating your contract behavior
+- `init_policy(admin_id, policy)` - Initialize wallet with policy
+- `admin_revoke()` - Revoke wallet (blocks all sends)
+- `admin_unrevoke()` - Restore wallet access
+- `admin_sweep(asset, note_idx)` - Sweep funds (bypasses all limits)
+- `admin_update_policy(new_policy)` - Update policy configuration
+- `admin_reset_daily()` - Reset daily spending counter
 
-This structure provides flexibility as your application grows, allowing you to add custom dependencies, sophisticated tooling, and independent configuration specific to your deployment and testing needs.
+### burner-auth
 
-> **Important Note**: The `helpers.rs` file inside the `integration/` crate is temporary and exists only to facilitate current development workflows. **Do not modify this file unless you know what you are doing!** It will be removed in future versions.
+Authentication component using RPO-Falcon512 signatures.
 
-## **Adding New Contracts**
+**Storage Layout:**
 
-To create a new contract crate, run the following command from the workspace root:
+| Slot | Field | Description |
+|------|-------|-------------|
+| 0 | `user_public_key` | User's Falcon512 public key hash |
 
-```bash
-miden cargo-miden new --account contracts/my-account
+**Functions:**
+
+- `auth_procedure(arg)` - Main auth (verifies transaction signature)
+- `set_user_key(pub_key)` - Set user's public key
+- `get_user_key()` - Get current public key
+
+## Policy Enforcement
+
+All checks happen before any state changes. If any check fails, ZK proof generation fails:
+
+```
+send_asset() execution:
+│
+├─ CHECK 1: revoked == 0 (wallet not revoked)
+├─ CHECK 2: current_block < expiry_block (not expired)
+├─ CHECK 3: amount <= max_per_tx (per-tx limit)
+├─ CHECK 4: daily_spent + amount <= daily_max (daily limit, resets every ~24h)
+├─ CHECK 5: total_spent + amount <= total_cap (lifetime cap)
+│
+├─ UPDATE: spending_state
+└─ EXECUTE: remove_asset → add_to_note
 ```
 
-This will scaffold a new contract crate inside the `contracts/` directory with all the necessary boilerplate.
+## Installation
 
-## **Adding Binaries for On-Chain Interactions**
+1. Install Rust: <https://rustup.rs/>
+2. Install Miden toolchain:
 
-Binaries are used for deploying contracts and performing on-chain interactions. To add a new binary:
-
-1. Create a new `.rs` file in `integration/src/bin/` (e.g., `deploy_contract.rs`)
-2. Write your binary code as a standard Rust executable with a `main()` function
-3. Run the binary using the commands shown below
-
-## **Testing Your Contracts**
-
-Tests are located in `integration/tests/`. To add a new test:
-
-1. Create a new test file in `integration/tests/` (e.g., `my_contract_test.rs`)
-2. Write your test functions using the standard Rust testing framework
-3. Run tests using the commands shown below
-
-## **Commands**
-
-### Compile a Contract
-
-```bash
-# Compile a specific contract
-miden cargo-miden build --manifest-path contracts/counter-account/Cargo.toml
-
-# Or navigate to the contract directory
-cd contracts/counter-account
-miden cargo-miden build
-```
-
-### Run a Binary
-
-```bash
-# Navigate to integration crate and run a binary
-cd integration
-cargo run --bin increment_count
-```
-
-### Run Tests
-
-```bash
-# Navigate to integration crate and run tests
-cd integration
-cargo test                      # Run all tests
-cargo test counter_test         # Run specific test file
-```
-
-## **Extending the Workspace**
-
-If you need to extend the workspace with new crates (for example, to add libraries or additional tools), it is recommended to add these new crates in the root of the project directory. This helps keep the project structure clean and makes it easier to manage dependencies and workspace configuration.
-
-To add a new crate to the workspace:
-
-1. From the project root, run:
    ```bash
-   cargo new my-new-crate
+   curl -sSf https://raw.githubusercontent.com/0xMiden/midenup/main/install.sh | bash
+   midenup install
    ```
-2. Then add the crate path (e.g., `my-new-crate`) to the `[workspace].members` section of your `Cargo.toml`.
 
-**Note:** Avoid adding new crates as subdirectories under `contracts/` or `integration/`, unless they are intended to be contract crates or part of integration specifically. Keeping new crates at the root makes the project easier to understand and maintain.
+## Building
+
+```bash
+# Build all contracts
+cd contracts/burner-wallet && miden build
+cd contracts/burner-auth && miden build
+
+# Or from workspace root
+miden build --manifest-path contracts/burner-wallet/Cargo.toml
+miden build --manifest-path contracts/burner-auth/Cargo.toml
+```
+
+Output: `target/miden/debug/*.masp` files
+
+## Frontend
+
+The frontend is a React + Vite app created with `create-miden-app`:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+## User Flow
+
+### Admin Flow
+
+1. Create burner account with policy limits
+2. Fund the account via P2ID note
+3. Generate encrypted share link + password
+4. Share link (QR/copy) and password separately with user
+
+### User Flow
+
+1. Scan QR or paste link
+2. Enter password to decrypt seed
+3. Import burner account to wallet
+4. View balance and remaining limits
+5. Send assets within policy limits
+
+## Block Time Constants
+
+```rust
+// Approximate (assuming ~3 seconds per block)
+const BLOCKS_PER_MINUTE: u64 = 20;
+const BLOCKS_PER_HOUR: u64 = 1200;
+const BLOCKS_PER_DAY: u64 = 28800;
+```
+
+## License
+
+MIT
