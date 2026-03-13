@@ -1,6 +1,6 @@
 # Burny — Corporate Cards on Miden
 
-Policy-enforced wallets for corporate crypto spending on Miden. Built with the Miden Rust SDK (smart contracts) and React + @miden-sdk/react (frontend). Both templates are included as git submodules.
+Policy-enforced wallets for corporate crypto spending on Miden. Built with the Miden Rust SDK (smart contracts) and React + @miden-sdk/react (frontend).
 
 ## Getting Started
 
@@ -14,14 +14,8 @@ Policy-enforced wallets for corporate crypto spending on Miden. Built with the M
 ### Clone
 
 ```bash
-git clone --recurse-submodules https://github.com/0xMiden/agentic-template.git
+git clone https://github.com/0xMiden/agentic-template.git
 cd agentic-template
-```
-
-If you already cloned without `--recurse-submodules`:
-
-```bash
-git submodule update --init --recursive
 ```
 
 ### Install Dependencies
@@ -84,12 +78,3 @@ This template is designed for AI-assisted development. Open Claude Code (or Code
 | Edit frontend file | Type check + run affected tests |
 | Task completion | Full verification (all tests + typecheck + build) |
 
-## Updating Submodules
-
-To pull the latest changes from both templates:
-
-```bash
-git submodule update --remote --merge
-git add project-template frontend-template
-git commit -m "Update submodules to latest"
-```

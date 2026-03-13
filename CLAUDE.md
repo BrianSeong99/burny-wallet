@@ -1,6 +1,6 @@
 # Miden Agentic Template
 
-This monorepo contains two Miden development templates as git submodules:
+This monorepo contains two Miden development directories:
 
 - `project-template/` -- Miden smart contracts (Rust SDK). Account components, note scripts, transaction scripts, and integration tests.
 - `frontend-template/` -- Miden web frontend (React + TypeScript + @miden-sdk/react). Browser-based UI that interacts with Miden contracts.
