@@ -1,6 +1,6 @@
-# Miden Agentic Template
+# Burny — Corporate Cards on Miden
 
-A full-stack Miden development workspace combining smart contract development (Rust SDK) with a web frontend (React + @miden-sdk/react). Both templates are included as git submodules.
+Policy-enforced wallets for corporate crypto spending on Miden. Built with the Miden Rust SDK (smart contracts) and React + @miden-sdk/react (frontend). Both templates are included as git submodules.
 
 ## Getting Started
 
@@ -38,7 +38,14 @@ Rust dependencies are handled automatically by `cargo`.
 ```
 agentic-template/
   project-template/           # Miden smart contracts (Rust SDK)
-    contracts/                 # Account components, note scripts, tx scripts
+    contracts/
+      burny-wallet/            # Account component — policy-enforced wallet
+      fund-note/               # Note script — deposit assets
+      spend-note/              # Note script — policy-checked spending
+      admin-note/              # Note script — freeze / unfreeze
+      sweep-note/              # Note script — admin sweep
+      adjust-note/             # Note script — adjust limits / reset daily
+      access-note/             # Note script — revoke / assign owner
     integration/               # Integration tests and deployment scripts
   frontend-template/           # Miden web frontend (React + TypeScript)
     src/                       # React components, hooks, tests
