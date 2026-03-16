@@ -1,0 +1,67 @@
+.employee-panel {
+  text-align: left;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.employee-panel h3 {
+  margin-bottom: 0.75em;
+}
+
+.warning {
+  color: #fbbf24;
+  font-size: 0.9em;
+  padding: 0.5em 0.75em;
+  background: #3a2a1a;
+  border-radius: 6px;
+  margin-bottom: 1em;
+}
+
+.budget-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5em;
+  margin-bottom: 1em;
+}
+
+.budget-item {
+  padding: 0.75em;
+  border: 1px solid #333;
+  border-radius: 6px;
+}
+
+.budget-label {
+  display: block;
+  font-size: 0.75em;
+  color: #888;
+  margin-bottom: 0.25em;
+}
+
+.budget-value {
+  display: block;
+  font-size: 1.1em;
+  font-weight: 500;
+}
+
+.spend-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+}
+
+.validation-error {
+  color: #fbbf24;
+  font-size: 0.85em;
+  margin: 0;
+}
+
+.status-msg {
+  color: #646cff;
+  font-size: 0.9em;
+}
+
+.error {
+  color: #f87171;
+  font-size: 0.9em;
+  word-break: break-word;
+}

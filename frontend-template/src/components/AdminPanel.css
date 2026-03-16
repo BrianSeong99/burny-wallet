@@ -1,0 +1,84 @@
+.admin-panel {
+  text-align: left;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.admin-panel h3 {
+  margin-bottom: 0.75em;
+}
+
+.admin-panel h4 {
+  margin: 0 0 0.5em 0;
+  font-size: 0.9em;
+  color: #aaa;
+}
+
+.admin-section {
+  padding: 1em;
+  border: 1px solid #333;
+  border-radius: 8px;
+  margin-bottom: 0.75em;
+}
+
+.input-row {
+  display: flex;
+  gap: 0.5em;
+}
+
+.input-row input {
+  flex: 1;
+}
+
+.input-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+}
+
+.status-msg {
+  color: #646cff;
+  font-size: 0.9em;
+}
+
+.error {
+  color: #f87171;
+  font-size: 0.9em;
+  word-break: break-word;
+}
+
+.danger-zone {
+  border-color: #4a1a1a;
+}
+
+.danger-zone h4 {
+  color: #f87171;
+}
+
+.danger-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+}
+
+.btn-danger {
+  background: #4a1a1a !important;
+  border-color: #7a2a2a !important;
+  color: #f87171 !important;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #5a2020 !important;
+}
+
+.confirm-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-size: 0.85em;
+}
+
+.confirm-row span {
+  flex: 1;
+  color: #fbbf24;
+}

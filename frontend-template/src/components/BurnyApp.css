@@ -1,0 +1,58 @@
+.burny-app {
+  max-width: 560px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.address-section {
+  margin-bottom: 1em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+}
+
+.address-input {
+  width: 100%;
+  font-family: monospace;
+  font-size: 0.85em;
+}
+
+.tab-bar {
+  display: flex;
+  gap: 0;
+  margin-bottom: 1em;
+  border: 1px solid #333;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.tab {
+  flex: 1;
+  padding: 0.6em 1em;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: #888;
+  cursor: pointer;
+  font-size: 0.9em;
+  font-weight: 500;
+  transition: background 0.15s, color 0.15s;
+}
+
+.tab:hover { background: #2a2a2a; color: #ccc; }
+.tab.active { background: #333; color: #fff; }
+
+.explorer-link {
+  text-align: center;
+  font-size: 0.8em;
+  color: #888;
+  margin-top: 1.5em;
+}
+
+.explorer-link a {
+  color: #646cff;
+}
+
+.sync-height {
+  color: #666;
+}
